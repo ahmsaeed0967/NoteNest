@@ -1,7 +1,5 @@
-"use client";
 
-// This is a Client Component because the search text, selected tag, sort order
-// and favourites are stored in useState and change when the user types or clicks.
+"use client";
 
 import { useState } from "react";
 import { Note } from "@/types/note";
@@ -16,22 +14,36 @@ interface NotesExplorerProps {
   tags: string[];
 }
 
-export default function NotesExplorer({ notes, tags }: NotesExplorerProps) {
+export default function NotesExplorer({
+  notes,
+  tags,
+}: NotesExplorerProps) {
+
   const [searchText, setSearchText] = useState("");
   const [selectedTag, setSelectedTag] = useState("All");
   const [sortOrder, setSortOrder] = useState("newest");
-  const [favouriteIds, setFavouriteIds] = useState<number[]>([]);
-  const [showFavouritesOnly, setShowFavouritesOnly] = useState(false);
 
-  // Add the note to favourites, or remove it if it is already there.
+  const [favouriteIds, setFavouriteIds] =
+    useState<number[]>([]);
+
+  const [showFavouritesOnly, setShowFavouritesOnly] =
+    useState(false);
+
+  // Add or remove a note from favourites.
   function handleToggleFavourite(id: number) {
-    if (favouriteIds.includes(id)) {
-      setFavouriteIds(favouriteIds.filter((favouriteId) => favouriteId !== id));
-    } else {
-      setFavouriteIds([...favouriteIds, id]);
-    }
+    setFavouriteIds((previousIds) => {
+
+      if (previousIds.includes(id)) {
+        return previousIds.filter(
+          (favouriteId) => favouriteId !== id
+        );
+      }
+
+      return [...previousIds, id];
+    });
   }
 
+  // Reset all search and filtering options.
   function handleClearFilters() {
     setSearchText("");
     setSelectedTag("All");
@@ -39,48 +51,163 @@ export default function NotesExplorer({ notes, tags }: NotesExplorerProps) {
     setShowFavouritesOnly(false);
   }
 
-  // Step 1: keep only the notes that match the search, the tag and the favourites option.
+  // Ignore unnecessary spaces and letter casing.
+  const search = searchText.trim().toLowerCase();
+
+  // Filter notes.
   const filteredNotes = notes.filter((note) => {
-    const search = searchText.toLowerCase();
+
     const matchesSearch =
-      note.title.toLowerCase().includes(search) || note.content.toLowerCase().includes(search);
-    const matchesTag = selectedTag === "All" || note.tag === selectedTag;
-    const matchesFavourite = !showFavouritesOnly || favouriteIds.includes(note.id);
-    return matchesSearch && matchesTag && matchesFavourite;
+      note.title.toLowerCase().includes(search) ||
+      note.content.toLowerCase().includes(search);
+
+    const matchesTag =
+      selectedTag === "All" ||
+      note.tag === selectedTag;
+
+    const matchesFavourite =
+      !showFavouritesOnly ||
+      favouriteIds.includes(note.id);
+
+    return (
+      matchesSearch &&
+      matchesTag &&
+      matchesFavourite
+    );
   });
 
-  // Step 2: sort a copy of the filtered list. ([...] makes a copy, so the original is not changed.)
-  // Dates are written as "YYYY-MM-DD", so comparing them as text puts them in date order.
+  // Sort a copy of the filtered notes.
   const sortedNotes = [...filteredNotes].sort((a, b) => {
-    if (sortOrder === "oldest") {
-      return a.date.localeCompare(b.date);
+
+    switch (sortOrder) {
+      case "oldest":
+        return a.date.localeCompare(b.date);
+
+      case "title":
+        return a.title.localeCompare(b.title);
+
+      case "title-desc":
+        return b.title.localeCompare(a.title);
+
+      default:
+        return b.date.localeCompare(a.date);
     }
-    if (sortOrder === "title") {
-      return a.title.localeCompare(b.title);
-    }
-    if (sortOrder === "title-desc") {
-      return b.title.localeCompare(a.title);
-    }
-    return b.date.localeCompare(a.date); // "newest"
   });
+
+  // Display the appropriate empty state.
+  function renderEmptyState() {
+
+    if (notes.length === 0) {
+      return (
+        <EmptyState
+          title="No notes available"
+          message="Create a note to start organizing your ideas."
+        />
+      );
+    }
+
+    if (
+      showFavouritesOnly &&
+      favouriteIds.length === 0
+    ) {
+      return (
+        <div className="space-y-4">
+
+          <EmptyState
+            title="No favourite notes yet"
+            message="Click the star icon on any note to add it to your favourites."
+          />
+
+          <div className="text-center">
+            <Button
+              variant="secondary"
+              onClick={handleClearFilters}
+            >
+              Browse all notes
+            </Button>
+          </div>
+        </div>
+      );
+    }
+
+    if (showFavouritesOnly) {
+      return (
+        <div className="space-y-4">
+
+          <EmptyState
+            title="No matching favourites"
+            message="Your favourite notes do not match the current search or selected tag."
+          />
+
+          <div className="text-center">
+            <Button
+              variant="secondary"
+              onClick={() => {
+                setSearchText("");
+                setSelectedTag("All");
+                setSortOrder("newest");
+              }}
+            >
+              Reset favourite filters
+            </Button>
+          </div>
+        </div>
+      );
+    }
+
+    return (
+      <div className="space-y-4">
+
+        <EmptyState
+          title="No matching notes"
+          message="Try a different search term or select another tag."
+        />
+
+        <div className="text-center">
+          <Button
+            variant="secondary"
+            onClick={handleClearFilters}
+          >
+            Clear all filters
+          </Button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
+
+      {/* Search and filter controls */}
       <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
+
         <SearchBar
           value={searchText}
           onChange={setSearchText}
           placeholder="Search notes by title or content..."
         />
-        <TagFilter tags={tags} selectedTag={selectedTag} onSelectTag={setSelectedTag} />
+
+        <TagFilter
+          tags={tags}
+          selectedTag={selectedTag}
+          onSelectTag={setSelectedTag}
+        />
+
         <div className="flex flex-wrap items-center gap-3">
-          <label htmlFor="sort" className="text-sm font-medium text-slate-600">
+
+          <label
+            htmlFor="sort"
+            className="text-sm font-medium text-slate-600"
+          >
             Sort by
           </label>
+
           <select
             id="sort"
             value={sortOrder}
-            onChange={(event) => setSortOrder(event.target.value)}
+            onChange={(event) =>
+              setSortOrder(event.target.value)
+            }
             className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 outline-none focus:border-blue-500"
           >
             <option value="newest">Newest first</option>
@@ -88,29 +215,53 @@ export default function NotesExplorer({ notes, tags }: NotesExplorerProps) {
             <option value="title">Title (A–Z)</option>
             <option value="title-desc">Title (Z–A)</option>
           </select>
-          <Button
-            variant={showFavouritesOnly ? "primary" : "secondary"}
-            onClick={() => setShowFavouritesOnly(!showFavouritesOnly)}
+
+          {/* Accessible favourites toggle */}
+          <button
+            type="button"
+            aria-pressed={showFavouritesOnly}
+            onClick={() =>
+              setShowFavouritesOnly((previous) => !previous)
+            }
+            className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
+              showFavouritesOnly
+                ? "bg-blue-600 text-white hover:bg-blue-700"
+                : "border border-slate-300 bg-white text-slate-700 hover:bg-slate-100"
+            }`}
           >
-            ★ Favourites only ({favouriteIds.length})
-          </Button>
-          <Button variant="secondary" onClick={handleClearFilters}>
+            ★ {showFavouritesOnly
+              ? "Showing favourites"
+              : "Favourites only"} ({favouriteIds.length})
+          </button>
+
+          <Button
+            variant="secondary"
+            onClick={handleClearFilters}
+          >
             Clear filters
           </Button>
         </div>
       </div>
 
-      <p className="text-sm text-slate-500">
+      {/* Search results counter */}
+      <p
+        role="status"
+        aria-live="polite"
+        className="text-sm text-slate-500"
+      >
         Showing {sortedNotes.length} of {notes.length} notes
+        {showFavouritesOnly && " — Favourites view"}
       </p>
 
+      {/* Notes or empty state */}
       {sortedNotes.length === 0 ? (
-        <EmptyState
-          title="No notes found"
-          message="Try a different search word, choose another tag or clear the filters."
-        />
+
+        renderEmptyState()
+
       ) : (
+
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+
           {sortedNotes.map((note) => (
             <NoteCard
               key={note.id}
@@ -120,6 +271,7 @@ export default function NotesExplorer({ notes, tags }: NotesExplorerProps) {
               onToggleFavourite={handleToggleFavourite}
             />
           ))}
+
         </div>
       )}
     </div>
