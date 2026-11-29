@@ -245,7 +245,7 @@ public/images/        pictures shown with next/image (home illustration + 4 note
 ## Links
 
 - Repository: https://github.com/ahmsaeed0967/NoteNest
-- Video demo: _add Google Drive link here_
+- Video demo: https://drive.google.com/file/d/1jXPyuabRNt6FhcccRwhiS1B2c0O1UQeb/view?usp=sharing
 - Vercel deployment (bonus): http://notenest0.vercel.app/
 
 ## Technologies used
