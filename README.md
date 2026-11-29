@@ -255,6 +255,50 @@ public/images/        pictures shown with next/image (home illustration + 4 note
 - TypeScript
 - Tailwind CSS 4
 
-## AI tools used
 
-- Claude : used to help plan the project structure, write and explain the code, and draft this README. Every member reviewed and understands the code they present.
+## Individual Contribution – Jan Muhammad (24i-2051)
+
+### Note Management and User Experience Improvements
+
+The note management module has been enhanced to improve input validation, accessibility, state management and protection against accidental data loss.
+
+| Component | Implemented Improvements |
+|---|---|
+| `NoteForm.tsx` | Real-time character counters, input length restrictions, improved validation, accessible error messages and unsaved changes detection. |
+| `CreateNotePanel.tsx` | Delete confirmation, functional state updates and descriptive success messages. |
+| `ConfirmationMessage.tsx` | Accessible status announcements using ARIA attributes and an improved notification icon. |
+| `NotesExplorer.tsx` | Improved favourite-note empty states, whitespace-tolerant search, accessible favourite toggle and filter reset controls. |
+| `NoteDetails.tsx` | Unsaved changes warning, discard confirmation and improved rendering of lengthy note content. |
+
+### React Concepts Applied
+
+- Controlled form components.
+- State management using the `useState` hook.
+- Unique accessible identifiers using `useId`.
+- Functional state updates.
+- Parent-child communication through callback props.
+- Conditional rendering.
+- Array filtering, searching and sorting.
+- Event handling and input validation.
+
+### Accessibility Improvements
+
+ARIA status announcements, accessible validation messages and favourite-toggle state indicators improve usability for users of assistive technologies.
+
+### Technical Scope
+
+All enhancements maintain the original frontend-only architecture using Next.js, React, TypeScript and Tailwind CSS. No external dependencies, backend services or database systems have been introduced.
+
+### Testing
+
+The following scenarios should be verified before merging the contribution:
+
+- Valid and invalid note creation.
+- Character limit enforcement.
+- Whitespace-only input rejection.
+- Note deletion confirmation and cancellation.
+- Favourite-note filtering and empty states.
+- Editing and saving notes.
+- Cancelling editing with and without unsaved changes.
+- Successful TypeScript compilation and production build.
+:::
