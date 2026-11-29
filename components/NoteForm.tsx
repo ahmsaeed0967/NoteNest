@@ -1,72 +1,159 @@
+
 "use client";
 
-// This is a Client Component because it uses useState for the input values
-// and event handlers (onChange, onSubmit) that run in the browser.
-
-import { useState } from "react";
+import { useId, useState } from "react";
+import type { FormEvent } from "react";
 import { Note } from "@/types/note";
 import Button from "./Button";
 
 interface NoteFormProps {
   tags: string[];
   submitLabel: string;
-  initialNote?: Note; // given when we are editing an existing note
+  initialNote?: Note;
   onSubmit: (title: string, content: string, tag: string) => void;
+  onDirtyChange?: (isDirty: boolean) => void;
 }
 
-export default function NoteForm({ tags, submitLabel, initialNote, onSubmit }: NoteFormProps) {
-  // Controlled inputs: React state holds the value of every field.
-  // When editing, the fields start with the note's current values.
-  const [title, setTitle] = useState(initialNote ? initialNote.title : "");
-  const [content, setContent] = useState(initialNote ? initialNote.content : "");
-  const [tag, setTag] = useState(initialNote ? initialNote.tag : "");
+const MAX_TITLE = 100;
+const MAX_CONTENT = 5000;
 
-  // One error message for each field ("" means no error).
+function validateTitle(value: string): string {
+  const cleaned = value.trim();
+
+  if (!cleaned) {
+    return "Title is required.";
+  }
+
+  if (cleaned.length < 3) {
+    return "Title must contain at least 3 characters.";
+  }
+
+  if (value.length > MAX_TITLE) {
+    return "Title cannot exceed 100 characters.";
+  }
+
+  return "";
+}
+
+function validateContent(value: string): string {
+  const cleaned = value.trim();
+
+  if (!cleaned) {
+    return "Content is required.";
+  }
+
+  if (cleaned.length < 10) {
+    return "Content must contain at least 10 characters.";
+  }
+
+  if (value.length > MAX_CONTENT) {
+    return "Content cannot exceed 5000 characters.";
+  }
+
+  return "";
+}
+
+export default function NoteForm({
+  tags,
+  submitLabel,
+  initialNote,
+  onSubmit,
+  onDirtyChange,
+}: NoteFormProps) {
+
+  const formId = useId();
+
+  const [title, setTitle] = useState(initialNote?.title ?? "");
+  const [content, setContent] = useState(initialNote?.content ?? "");
+  const [tag, setTag] = useState(initialNote?.tag ?? "");
+
   const [titleError, setTitleError] = useState("");
   const [contentError, setContentError] = useState("");
   const [tagError, setTagError] = useState("");
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault(); // stop the browser from reloading the page
+  // Check whether the original note has been modified.
+  function notifyChanges(
+    nextTitle: string,
+    nextContent: string,
+    nextTag: string
+  ) {
+    const isDirty =
+      nextTitle !== (initialNote?.title ?? "") ||
+      nextContent !== (initialNote?.content ?? "") ||
+      nextTag !== (initialNote?.tag ?? "");
 
-    // Check each field and remember if anything is wrong.
-    let isValid = true;
+    onDirtyChange?.(isDirty);
+  }
 
-    if (title.trim() === "") {
-      setTitleError("Title is required.");
-      isValid = false;
-    } else if (title.trim().length < 3) {
-      setTitleError("Title must be at least 3 characters long.");
-      isValid = false;
-    } else {
-      setTitleError("");
+  function handleTitleChange(value: string) {
+    setTitle(value);
+
+    if (titleError) {
+      setTitleError(validateTitle(value));
     }
 
-    if (content.trim() === "") {
-      setContentError("Content is required.");
-      isValid = false;
-    } else if (content.trim().length < 10) {
-      setContentError("Content must be at least 10 characters long.");
-      isValid = false;
-    } else {
-      setContentError("");
+    notifyChanges(value, content, tag);
+  }
+
+  function handleContentChange(value: string) {
+    setContent(value);
+
+    if (contentError) {
+      setContentError(validateContent(value));
     }
 
-    if (tag === "") {
-      setTagError("Please choose a tag.");
-      isValid = false;
-    } else {
-      setTagError("");
+    notifyChanges(title, value, tag);
+  }
+
+  function handleTagChange(value: string) {
+    setTag(value);
+
+    if (tagError) {
+      setTagError(
+        tags.includes(value) && value !== "All"
+          ? ""
+          : "Please select a valid tag."
+      );
     }
 
-    // Do not submit if there is any error.
-    if (!isValid) {
+    notifyChanges(title, content, value);
+  }
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    const newTitleError = validateTitle(title);
+    const newContentError = validateContent(content);
+
+    const newTagError =
+      !tag || tag === "All" || !tags.includes(tag)
+        ? "Please select a valid tag."
+        : "";
+
+    setTitleError(newTitleError);
+    setContentError(newContentError);
+    setTagError(newTagError);
+
+    // Stop submission if any field is invalid.
+    if (newTitleError || newContentError || newTagError) {
+
+      const firstInvalidField = newTitleError
+        ? "title"
+        : newContentError
+          ? "content"
+          : "tag";
+
+      document
+        .getElementById(`${formId}-${firstInvalidField}`)
+        ?.focus();
+
       return;
     }
 
     onSubmit(title.trim(), content.trim(), tag);
+    onDirtyChange?.(false);
 
-    // When creating a new note, empty the form so another note can be added.
+    // Clear the form only when creating a new note.
     if (!initialNote) {
       setTitle("");
       setContent("");
@@ -74,56 +161,172 @@ export default function NoteForm({ tags, submitLabel, initialNote, onSubmit }: N
     }
   }
 
+  const inputStyle =
+    "mt-1 w-full rounded-lg border px-4 py-2 text-sm " +
+    "outline-none focus:border-blue-500 focus:ring-2 " +
+    "focus:ring-blue-100";
+
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-5">
+    <form
+      onSubmit={handleSubmit}
+      noValidate
+      className="space-y-5"
+    >
+
+      {/* Title field */}
       <div>
-        <label htmlFor="title" className="block text-sm font-medium text-slate-700">
-          Title
-        </label>
+        <div className="flex items-center justify-between">
+          <label
+            htmlFor={`${formId}-title`}
+            className="text-sm font-medium text-slate-700"
+          >
+            Title
+          </label>
+
+          <span
+            id={`${formId}-title-count`}
+            className={`text-xs ${
+              title.length >= MAX_TITLE
+                ? "font-medium text-amber-700"
+                : "text-slate-500"
+            }`}
+          >
+            {title.length}/{MAX_TITLE}
+          </span>
+        </div>
+
         <input
-          id="title"
+          id={`${formId}-title`}
           type="text"
           value={title}
-          onChange={(event) => setTitle(event.target.value)}
+          maxLength={MAX_TITLE}
+          onChange={(event) =>
+            handleTitleChange(event.target.value)
+          }
           placeholder="e.g. Shopping list"
-          className="mt-1 w-full rounded-lg border border-slate-300 px-4 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+          required
+          aria-invalid={Boolean(titleError)}
+          aria-describedby={`${formId}-title-count${
+            titleError ? ` ${formId}-title-error` : ""
+          }`}
+          className={`${inputStyle} ${
+            titleError
+              ? "border-red-500"
+              : "border-slate-300"
+          }`}
         />
-        {titleError && <p className="mt-1 text-sm text-red-600">{titleError}</p>}
+
+        {titleError && (
+          <p
+            id={`${formId}-title-error`}
+            role="alert"
+            className="mt-1 text-sm text-red-600"
+          >
+            {titleError}
+          </p>
+        )}
       </div>
 
+      {/* Content field */}
       <div>
-        <label htmlFor="content" className="block text-sm font-medium text-slate-700">
-          Content
-        </label>
+        <div className="flex items-center justify-between">
+          <label
+            htmlFor={`${formId}-content`}
+            className="text-sm font-medium text-slate-700"
+          >
+            Content
+          </label>
+
+          <span
+            id={`${formId}-content-count`}
+            className={`text-xs ${
+              content.length >= MAX_CONTENT
+                ? "font-medium text-amber-700"
+                : "text-slate-500"
+            }`}
+          >
+            {content.length}/{MAX_CONTENT}
+          </span>
+        </div>
+
         <textarea
-          id="content"
+          id={`${formId}-content`}
           rows={6}
           value={content}
-          onChange={(event) => setContent(event.target.value)}
+          maxLength={MAX_CONTENT}
+          onChange={(event) =>
+            handleContentChange(event.target.value)
+          }
           placeholder="Write your note here..."
-          className="mt-1 w-full rounded-lg border border-slate-300 px-4 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+          required
+          aria-invalid={Boolean(contentError)}
+          aria-describedby={`${formId}-content-count${
+            contentError ? ` ${formId}-content-error` : ""
+          }`}
+          className={`${inputStyle} ${
+            contentError
+              ? "border-red-500"
+              : "border-slate-300"
+          }`}
         />
-        {contentError && <p className="mt-1 text-sm text-red-600">{contentError}</p>}
+
+        {contentError && (
+          <p
+            id={`${formId}-content-error`}
+            role="alert"
+            className="mt-1 text-sm text-red-600"
+          >
+            {contentError}
+          </p>
+        )}
       </div>
 
+      {/* Tag selection */}
       <div>
-        <label htmlFor="tag" className="block text-sm font-medium text-slate-700">
+        <label
+          htmlFor={`${formId}-tag`}
+          className="block text-sm font-medium text-slate-700"
+        >
           Tag
         </label>
+
         <select
-          id="tag"
+          id={`${formId}-tag`}
           value={tag}
-          onChange={(event) => setTag(event.target.value)}
-          className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+          onChange={(event) =>
+            handleTagChange(event.target.value)
+          }
+          required
+          aria-invalid={Boolean(tagError)}
+          aria-describedby={
+            tagError ? `${formId}-tag-error` : undefined
+          }
+          className={`${inputStyle} bg-white ${
+            tagError
+              ? "border-red-500"
+              : "border-slate-300"
+          }`}
         >
-          <option value="">-- Select a tag --</option>
-          {tags.map((tagName) => (
-            <option key={tagName} value={tagName}>
-              {tagName}
-            </option>
-          ))}
+          <option value="">Select a tag</option>
+
+          {tags
+            .filter((item) => item !== "All")
+            .map((item) => (
+              <option key={item} value={item}>
+                {item}
+              </option>
+            ))}
         </select>
-        {tagError && <p className="mt-1 text-sm text-red-600">{tagError}</p>}
+
+        {tagError && (
+          <p
+            id={`${formId}-tag-error`}
+            role="alert"
+            className="mt-1 text-sm text-red-600"
+          >
+            {tagError}
+          </p>
+        )}
       </div>
 
       <Button type="submit">{submitLabel}</Button>
