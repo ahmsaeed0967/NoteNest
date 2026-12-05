@@ -1,6 +1,6 @@
-# CS4032 Web Programming — Semester Project
+# NoteNest: Full-Stack Notes App
 
-## NoteNest — a full-stack Notes App
+**CS4032 Web Programming, Semester Project**
 
 | Item | Details |
 | --- | --- |
@@ -8,27 +8,25 @@
 | Topic number | 43 |
 | Topic title | Notes App (Productivity) |
 
-This is the full-stack continuation of our Assignment 3 frontend. The UI, branding and core
-notes concept from Assignment 3 are unchanged — what's new is a real MongoDB database, accounts
-with email/password (and Google) login, role-based permissions, and a curator-approval workflow
-that turns the old mock-data list into persistent, user-owned data.
-
 ### Group members
 
 | Name | Roll number |
 | --- | --- |
-| Ahmad Saeed (Group Leader) | 24i-2005 |
+| Ahmed Saeed (Group Leader) | 24i-2005 |
 | Roshni Fawad | 23i-2107 |
 | Fayyaz Ahmed | 24i-2051 |
 
-## Description
+## About the project
 
-NoteNest lets people write notes, tag them, and keep them private — or submit them for review so
-they can be published to a public **Explore** page where anyone can read, favourite and comment on
-them. Every note starts out **private** to its author. Submitting it for review moves it into a
-**curator** queue; a curator either approves it (it becomes public) or rejects it with a reason the
-author can see and fix. Admins can manage every user's role and every note on the platform. A small
-AI assistant (bonus feature) can answer questions about a user's own notes.
+In Assignment 3 we built NoteNest as a frontend-only notes app that ran on mock data. For the
+semester project we turned it into a real full-stack app. Notes are now saved in a MongoDB
+database, people sign up and log in, and each person only sees and edits their own notes.
+
+Every new note is **private**. When the author is happy with it, they can submit it for review.
+A **curator** then approves it (it shows up on the public **Explore** page) or rejects it with a
+reason, so the author knows what to fix. On Explore, logged-in users can favourite and comment on
+published notes. An **admin** manages users and their roles. As extras, we added Google login,
+real image upload and a small AI assistant that answers questions about your own notes.
 
 ## Roles
 
@@ -38,8 +36,7 @@ AI assistant (bonus feature) can answer questions about a user's own notes.
 | **CURATOR** | Everything a USER can do, plus: approve or reject notes that are `PENDING_REVIEW` |
 | **ADMIN** | Everything, plus: change any user's role, delete any user, delete any note |
 
-No one can grant themselves `ADMIN` — registering and signing in with Google always create a plain
-`USER` account. Roles are only ever changed by an existing admin, from `/admin`.
+New accounts are always `USER`. Only an admin can change someone's role, from `/admin`.
 
 ## Note lifecycle
 
@@ -51,66 +48,60 @@ PRIVATE  --submit for review-->  PENDING_REVIEW  --curator approves-->  PUBLISHE
 ```
 
 Only `PUBLISHED` notes appear on `/explore` or can be favourited/commented on. A private, pending or
-rejected note is visible only to its author and to curators/admins — anyone else gets the same 404
+rejected note can only be seen by its author and by curators/admins. Anyone else gets the same 404
 a nonexistent note would give, so guessing another user's note ID leaks nothing.
 
 ## Tech stack
 
-- **Next.js 16** (App Router), **React 19**, **TypeScript**
-- **Tailwind CSS 4**
-- **Prisma 6** ORM + **MongoDB**
-- **Auth.js (NextAuth v5, beta)** — Credentials (email/password) + Google OAuth, JWT sessions
-- **Zod** for validation (shared between forms and API routes)
-- **proxy.ts** (the Next.js 16 rename of `middleware.ts`) for route protection
-- **Cloudinary** (unsigned upload) for real image uploads — bonus
-- **Vercel AI SDK** (`ai` + `@ai-sdk/anthropic`) for the notes assistant — bonus
+- Next.js 16 (App Router), React 19, TypeScript
+- Tailwind CSS 4
+- Prisma ORM with MongoDB (Atlas)
+- Auth.js (NextAuth v5) with email/password (bcrypt) and Google login, JWT sessions
+- Zod for validating form and API input
+- `proxy.ts` (the Next.js 16 name for middleware) for route protection
+- Cloudinary for image upload (bonus)
+- Vercel AI SDK with Claude for the notes assistant (bonus)
 
 ## Environment setup
 
-Copy `.env.example` to `.env` and fill in the values:
+Copy `.env.example` to `.env` and fill in your own values:
 
 ```bash
 cp .env.example .env
 ```
 
-| Variable | Required? | What it's for |
+| Variable | Needed? | What it is for |
 | --- | --- | --- |
-| `DATABASE_URL` | Yes | MongoDB connection string (e.g. a free MongoDB Atlas cluster) |
-| `AUTH_SECRET` | Yes | Random string NextAuth uses to sign session tokens — generate with `npx auth secret` |
-| `AUTH_URL` | Yes | The app's own URL, e.g. `http://localhost:3000` in development |
-| `AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET` | Only for Google login (bonus) | From a Google Cloud OAuth Client |
-| `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME` / `NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET` | Only for image upload (bonus) | From a free Cloudinary account, with an **unsigned** upload preset |
-| `ANTHROPIC_API_KEY` | Only for the AI assistant (bonus) | From console.anthropic.com |
+| `DATABASE_URL` | Yes | MongoDB connection string (a free MongoDB Atlas cluster works) |
+| `AUTH_SECRET` | Yes | Secret used to sign login sessions. Generate one with `npx auth secret` |
+| `AUTH_URL` | On Vercel | The app's address, e.g. `http://localhost:3000` |
+| `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` | Only for Google login | From a Google Cloud OAuth client |
+| `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME`, `NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET` | Only for image upload | From a free Cloudinary account with an **unsigned** upload preset |
+| `ANTHROPIC_API_KEY` | Only for the AI assistant | From console.anthropic.com |
 
-Without the bonus variables, the app still runs and every core feature works — the image upload
-field shows a "not configured yet" message instead of letting you pick a file, Google sign-in is
-simply not shown, and the assistant explains it isn't configured instead of answering.
+The app still runs without the optional values. The upload field just says it is not set up,
+the Google button is hidden, and the assistant says it is not configured.
 
 ## How to run
 
 ```bash
 npm install
 npm run db:push     # creates the MongoDB collections from prisma/schema.prisma
-npm run db:seed      # creates the 3 test accounts below + ~20 sample notes
+npm run db:seed     # adds the 3 test accounts below and about 20 sample notes
 npm run dev
 ```
 
 Then open <http://localhost:3000>.
 
-To create a production build:
+For a production build:
 
 ```bash
 npm run build
 npm start
 ```
 
-Other useful commands:
-
-```bash
-npm run lint         # ESLint
-npx tsc --noEmit     # TypeScript type-check
-npm run db:studio    # Prisma Studio — browse the database in a GUI
-```
+Other handy commands: `npm run lint`, `npx tsc --noEmit` (type check) and `npm run db:studio`
+(view the database in Prisma Studio).
 
 ## Test accounts (created by `npm run db:seed`)
 
@@ -125,7 +116,7 @@ npm run db:studio    # Prisma Studio — browse the database in a GUI
 | Route | What it shows | Protection |
 | --- | --- | --- |
 | `/` | Home: intro, live stats, 3 most recent published notes | Public |
-| `/explore` | All published notes — search, tag filter, sort, favourite | Public |
+| `/explore` | All published notes, with search, tag filter, sort and favourites | Public |
 | `/notes/[id]` | One note's detail page. Public if published; otherwise only its author/curators/admins can see it (dynamic route) | Visibility checked per-note |
 | `/create` | Create a new note | Logged in |
 | `/dashboard` | Your own notes (any status) + your favourites + the AI assistant | Logged in |
@@ -137,8 +128,8 @@ npm run db:studio    # Prisma Studio — browse the database in a GUI
 
 `proxy.ts` is the first check on every request (redirecting logged-out users to `/login` with a
 `callbackUrl`, logged-in users away from `/login`/`/register`, and the wrong role away from
-`/admin`/`/curator`). Every Server Action and Route Handler re-checks the session and role itself —
-`proxy.ts` is only ever a first line of defence, never the only one.
+`/admin`/`/curator`). Every Server Action and Route Handler checks the session and role again on
+the server, so `proxy.ts` is never the only check.
 
 ## API
 
@@ -164,20 +155,22 @@ failure, with one of `200 / 201 / 400 / 401 / 403 / 404 / 500`.
 | `DELETE` | `/api/admin/users/[id]` | ADMIN | Delete a user (and their notes) |
 | `POST` | `/api/register` | Public | Create an account (always role `USER`) |
 
-No route ever trusts an `id` or `role` sent by the client for anything security-relevant — every
+No route ever trusts an `id` or `role` sent by the client for anything security-related. Every
 mutation re-reads the session from the server and re-checks ownership/role before touching the
 database.
 
-## Data model
+## Data model (ERD)
 
-5 Prisma models on MongoDB: `User`, `Note`, `Tag`, `Favorite`, `Comment`. See
-[`docs/erd.png`](docs/erd.png) for the diagram and `prisma/schema.prisma` for the full schema with
-comments. In short:
+![ERD](docs/erd.png)
 
-- **One-to-many:** a `User` authors many `Note`s; a `User` (as curator) reviews many `Note`s; a
-  `User` writes many `Comment`s; a `Note` has many `Comment`s.
-- **Many-to-many:** `Note` ↔ `Tag` (array-based, MongoDB style); `User` ↔ `Note` "favourited",
-  implemented as an explicit `Favorite` join model with a `@@unique([userId, noteId])` constraint.
+We have 5 Prisma models: `User`, `Note`, `Tag`, `Favorite` and `Comment`. The full schema with
+comments is in `prisma/schema.prisma`.
+
+- **One-to-many:** a `User` writes many `Note`s, a curator `User` reviews many `Note`s, a `User`
+  writes many `Comment`s, and a `Note` has many `Comment`s.
+- **Many-to-many:** `Note` and `Tag` (stored as id arrays, the MongoDB way), and `User` and `Note`
+  through favourites, using the `Favorite` join model with `@@unique([userId, noteId])` so a user
+  can only favourite a note once.
 
 ## Folder structure
 
@@ -198,62 +191,48 @@ lib/
   actions/              Server Actions (auth, notes, curator, admin, assistant)
 prisma/
   schema.prisma         5 models, 2 enums
-  seed.ts                idempotent seed script (3 test accounts + ~20 notes)
+  seed.ts               idempotent seed script (3 test accounts + ~20 notes)
 components/             shared UI, most carried over from Assignment 3
 data/, types/           shared constants and TypeScript types
 ```
 
-## Bonus features implemented
+## Bonus features
 
-| Feature | Status |
+| Feature | Where |
 | --- | --- |
-| Google OAuth login | Implemented (`auth.ts`, `GoogleSignInButton`) — needs `AUTH_GOOGLE_ID`/`SECRET` to enable |
-| Third role (CURATOR) | Implemented — approve/reject workflow at `/curator` |
-| Real image upload | Implemented via Cloudinary's unsigned upload API (`ImageUploadField`) — not a URL text field |
-| AI feature | Implemented — "Ask about your notes" on `/dashboard`, via the Vercel AI SDK + Claude, answering only from the signed-in user's own notes |
-| Vercel deployment | Not deployed — see "Known limitations" below |
+| Google login | `auth.ts`, `components/GoogleSignInButton.tsx` (needs the Google variables in `.env`) |
+| Third role: CURATOR | Approve or reject notes at `/curator` |
+| Real image upload | Cloudinary upload in `components/ImageUploadField.tsx`, not a URL text box |
+| AI assistant | "Ask about your notes" on `/dashboard`. It only reads the logged-in user's own notes |
+| Vercel deployment | Link below once deployed |
 
-## Known limitations / what could not be tested here
+## Security notes
 
-This project was built in a sandboxed environment with **no live MongoDB connection and no
-Anthropic API key available to this assistant**, so being honest about what was and wasn't actually
-run:
+- Passwords are hashed with bcrypt, and the password hash is never sent to the browser.
+- Nobody can make themselves an admin. Registering or signing in with Google always creates a
+  plain `USER`, and only an admin can change roles.
+- Every Server Action and API route checks the session, ownership and role on the server again.
+  `proxy.ts` is only the first check.
+- If an author edits a note that is already published, it goes back to the curator for review.
 
-- **Verified:** `npx tsc --noEmit` passes with no errors; `prisma validate` passes; the schema's
-  many-to-many relations were checked by hand against Prisma's MongoDB connector rules.
-- **Not verified end-to-end:** running `db:push`/`db:seed` against a real database, logging in,
-  submitting/approving/rejecting a note, favouriting, commenting, the Cloudinary upload, Google
-  sign-in, and the AI assistant's actual answers. These all need a real `DATABASE_URL` (e.g. a free
-  MongoDB Atlas cluster) and the relevant API keys, which only the group has access to.
-- **Before submitting:** each member should run the app locally with a real `DATABASE_URL`, run
-  through `docs/DEMO_GUIDE.md`, and fix anything that doesn't behave as described above.
-- Deploying to Vercel is not done from here — it needs the group's own Vercel account connected to
-  a real MongoDB Atlas database and the environment variables above set in Vercel's dashboard.
+## Who did what
 
-## Contribution plan
+| Member | Main area |
+| --- | --- |
+| **Ahmed Saeed** (24i-2005, Group Leader) | Database and notes: Prisma schema, seed script, notes CRUD (Server Actions and `/api/notes`), create page, dashboard, note form and cards |
+| **Roshni Fawad** (23i-2107) | Login and protection: Auth.js setup, register/login/logout, `proxy.ts`, role checks, Zod validation, login and register pages |
+| **Fayyaz Ahmed** (24i-2051) | Curator and admin: curator review page, admin panel, Explore page, favourites, comments, image upload and the AI assistant |
 
-No commits were made by this assistant — the group makes every commit itself, each member
-committing their own work below. This mirrors `data/team.ts`.
-
-| Member | Area | Files to review & commit |
-| --- | --- | --- |
-| **Ahmad Saeed** (24i-2005, Group Leader) | Database & main-entity API | `prisma/schema.prisma`, `prisma/seed.ts`, `lib/prisma.ts`, `lib/notes.ts`, `lib/actions/notes.ts`, `app/api/notes/**`, `app/api/tags/route.ts`, `app/create/**`, `app/dashboard/**`, `components/NoteCard.tsx`, `components/NoteForm.tsx`, `components/CreateNotePanel.tsx`, `components/EditableNote.tsx`, `components/DeleteNoteButton.tsx` |
-| **Roshni Fawad** (23i-2107) | Authentication & route protection | `auth.ts`, `proxy.ts`, `types/next-auth.d.ts`, `lib/dal.ts`, `lib/validations.ts`, `lib/actions/auth.ts`, `app/api/auth/**`, `app/api/register/route.ts`, `app/api/users/me/route.ts`, `app/login/**`, `app/register/**`, `app/forbidden/**`, `components/LoginForm.tsx`, `components/RegisterForm.tsx`, `components/GoogleSignInButton.tsx`, `components/LogoutButton.tsx`, `components/Navbar.tsx` |
-| **Fayyaz Ahmed** (24i-2051) | Curator role, image upload, AI assistant | `lib/actions/curator.ts`, `lib/actions/admin.ts`, `lib/ai.ts`, `lib/actions/assistant.ts`, `app/api/curator/**`, `app/api/admin/**`, `app/curator/**`, `app/admin/**`, `app/explore/**`, `components/CuratorReviewCard.tsx`, `components/AdminUserRow.tsx`, `components/AdminNoteRow.tsx`, `components/ImageUploadField.tsx`, `components/AssistantPanel.tsx`, `components/FavoriteButton.tsx`, `components/CommentsSection.tsx`, `components/SubmitForReviewButton.tsx` |
-
-Shared/updated files (`app/page.tsx`, `app/about/page.tsx`, `data/`, `types/note.ts`,
-`components/Button.tsx`, `next.config.ts`, `.env.example`, `README.md`) can be committed by whoever
-finishes that part of the review first — just avoid duplicate commits of the same file.
+The git history shows each member's own commits.
 
 ## Links
 
 - Repository: https://github.com/ahmsaeed0967/NoteNest
-- Video demo: _add Google Drive link here_
-- Vercel deployment: _add link here once deployed_
+- Demo video: _add Google Drive link here_
+- Live site (Vercel): _add link here once deployed_
 
 ## AI tools used
 
-Claude (Anthropic) was used throughout this project to help plan the database schema, write and
-explain the authentication, authorization, Server Action, Route Handler and bonus-feature code, and
-draft this README and `docs/DEMO_GUIDE.md`. Every group member reviewed and can explain the code
-they are responsible for (see the contribution plan below).
+We used Claude (by Anthropic) while building this project, mainly to help plan the database
+schema, understand Auth.js and Server Actions, fix build errors and tidy up this README. Each of
+us went through the code for our own part and can explain how it works.

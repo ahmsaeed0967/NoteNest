@@ -29,7 +29,10 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           return null;
         }
 
-        const user = await prisma.user.findUnique({ where: { email } });
+        // Emails are saved in lowercase when registering, so match that here.
+        const user = await prisma.user.findUnique({
+          where: { email: email.trim().toLowerCase() },
+        });
 
         // Unknown email, or an OAuth-only account with no password set.
         if (!user || !user.passwordHash) {
@@ -59,26 +62,26 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   callbacks: {
     // Runs whenever a JWT is created or read. We copy the role onto the
     // token so it is available later without another database call.
-    async jwt({ token, user, trigger }) {
-      if (user) {
-        token.id = user.id as string;
-        token.role = (user as { role?: Role }).role ?? Role.USER;
-      }
-
-      // Google sign-in does not go through authorize(), so the first time we
-      // see a Google user we create (or look up) their row ourselves here.
-      if (trigger === "signIn" && token.email && !token.role) {
-        const existing = await prisma.user.upsert({
-          where: { email: token.email },
+    async jwt({ token, user, account }) {
+      // Google sign-in does not go through authorize(), so the first time a
+      // Google user logs in we create (or look up) their row in our database.
+      if (account?.provider === "google" && token.email) {
+        const dbUser = await prisma.user.upsert({
+          where: { email: token.email.toLowerCase() },
           update: {},
           create: {
             name: token.name ?? token.email,
-            email: token.email,
+            email: token.email.toLowerCase(),
+            image: token.picture ?? null,
             role: Role.USER, // never let sign-in assign ADMIN
           },
         });
-        token.id = existing.id;
-        token.role = existing.role;
+        token.id = dbUser.id;
+        token.role = dbUser.role;
+      } else if (user) {
+        // Email/password login: authorize() already returned our DB user.
+        token.id = user.id as string;
+        token.role = (user as { role?: Role }).role ?? Role.USER;
       }
 
       return token;

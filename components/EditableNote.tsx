@@ -34,7 +34,11 @@ export default function EditableNote({ note, tags }: EditableNoteProps) {
         setError(result.error);
       } else {
         setIsEditing(false);
-        setMessage("Note updated successfully!");
+        setMessage(
+          note.status === "PUBLISHED"
+            ? "Note updated! It has been sent back to a curator for review."
+            : "Note updated successfully!"
+        );
         router.refresh();
       }
     });
