@@ -1,22 +1,16 @@
 import Link from "next/link";
-import { Note } from "@/types/note";
+import Image from "next/image";
+import { NoteView } from "@/types/note";
 import { tagColours } from "@/data/notes";
 
 interface NoteCardProps {
-  note: Note;
+  note: NoteView;
   href?: string; // link to the note's detail page (optional)
-  isFavourite?: boolean;
-  onToggleFavourite?: (id: number) => void; // only given on the notes listing page
-  onDelete?: (id: number) => void; // only given on the create page
+  onToggleFavourite?: (id: string) => void; // only given on the Explore page
+  onDelete?: (id: string) => void; // only given on the dashboard
 }
 
-export default function NoteCard({
-  note,
-  href,
-  isFavourite = false,
-  onToggleFavourite,
-  onDelete,
-}: NoteCardProps) {
+export default function NoteCard({ note, href, onToggleFavourite, onDelete }: NoteCardProps) {
   return (
     <div className="flex flex-col rounded-xl border border-slate-200 bg-white p-5 shadow-sm hover:shadow-md">
       <div className="flex items-start justify-between gap-2">
@@ -31,9 +25,9 @@ export default function NoteCard({
             type="button"
             onClick={() => onToggleFavourite(note.id)}
             className="cursor-pointer text-xl text-amber-400 hover:scale-110"
-            aria-label={isFavourite ? "Remove from favourites" : "Add to favourites"}
+            aria-label={note.isFavorite ? "Remove from favourites" : "Add to favourites"}
           >
-            {isFavourite ? "★" : "☆"}
+            {note.isFavorite ? "★" : "☆"}
           </button>
         )}
 
@@ -49,6 +43,12 @@ export default function NoteCard({
         )}
       </div>
 
+      {note.imageUrl && (
+        <div className="relative mt-3 h-32 w-full overflow-hidden rounded-lg">
+          <Image src={note.imageUrl} alt={`Picture for the note: ${note.title}`} fill className="object-cover" />
+        </div>
+      )}
+
       <h3 className="mt-3 text-lg font-semibold text-slate-800">
         {href ? (
           <Link href={href} className="hover:text-blue-600">
@@ -63,8 +63,7 @@ export default function NoteCard({
 
       <div className="mt-4 flex items-center justify-between text-xs text-slate-400">
         <span>
-          {note.date}
-          {note.image && " · 📷 photo"}
+          {note.date} · {note.authorName}
         </span>
         {href && (
           <Link href={href} className="font-medium text-blue-600 hover:underline">

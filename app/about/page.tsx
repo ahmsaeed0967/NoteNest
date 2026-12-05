@@ -9,17 +9,26 @@ export const metadata: Metadata = {
 };
 
 const features = [
-  "Create new notes with a title, content and tag, and delete them again",
-  "Edit any note from its detail page",
+  "Register and log in with email/password, or Google",
+  "Create, edit and delete your own notes, stored in MongoDB",
   "Search notes by title or content as you type",
-  "Filter notes by colour-coded tags",
-  "Sort notes by newest, oldest or title",
-  "Mark notes as favourites and show only favourites",
-  "Add a photo to a note",
+  "Filter notes by colour-coded tags and sort them",
+  "Mark published notes as favourites",
+  "Submit a note for review; a Curator approves it for the Explore page",
+  "Comment on published notes",
+  "Upload a real picture for a note",
+  "Ask the AI assistant questions about your own notes",
   "Works on mobile, tablet and desktop screens",
 ];
 
-const technologies = ["Next.js 16 (App Router)", "React 19", "TypeScript", "Tailwind CSS"];
+const technologies = [
+  "Next.js 16 (App Router)",
+  "React 19",
+  "TypeScript",
+  "Tailwind CSS",
+  "Prisma + MongoDB",
+  "Auth.js (NextAuth)",
+];
 
 // Server Component: this page only displays information.
 export default function AboutPage() {
@@ -29,12 +38,13 @@ export default function AboutPage() {
         <div>
           <h1 className="text-3xl font-bold text-slate-900">About NoteNest</h1>
           <p className="mt-4 text-slate-600">
-            NoteNest is a simple notes app made for our CS4032 Web Programming assignment.
-            It is frontend only: all notes are mock data stored inside the project, and every action
-            updates React state.
+            NoteNest is a full-stack notes app built for our CS4032 Web Programming semester
+            project. Notes are stored in MongoDB through Prisma, accounts use real email/password
+            authentication with roles (USER, CURATOR, ADMIN), and curators approve the notes that
+            appear on the public Explore page.
           </p>
           <div className="mt-6">
-            <Button href="/notes">Start browsing notes</Button>
+            <Button href="/explore">Start browsing notes</Button>
           </div>
         </div>
         <Image

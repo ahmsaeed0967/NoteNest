@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import { requireUser } from "@/lib/dal";
+import { getAllTags } from "@/lib/notes";
 import CreateNotePanel from "@/components/CreateNotePanel";
-import { tags } from "@/data/notes";
 
 export const metadata: Metadata = {
   title: "Create Note | NoteNest",
@@ -8,14 +9,19 @@ export const metadata: Metadata = {
 };
 
 // Server Component: the form itself lives in the CreateNotePanel Client Component.
-export default function CreatePage() {
+// requireUser() redirects to /login if nobody is signed in (proxy.ts already
+// does this optimistically; this is the real, server-side check).
+export default async function CreatePage() {
+  await requireUser();
+  const tags = await getAllTags();
+
   return (
     <div>
       <h1 className="text-3xl font-bold text-slate-900">Create a Note</h1>
       <p className="mt-2 mb-6 text-slate-600">
-        Fill in all the fields below. Your note will be added to the list on the right.
+        Fill in all the fields below. New notes are private until you submit them for review.
       </p>
-      <CreateNotePanel tags={tags} />
+      <CreateNotePanel tags={tags.map((tag) => tag.name)} />
     </div>
   );
 }

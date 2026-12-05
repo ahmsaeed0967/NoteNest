@@ -1,118 +1,58 @@
-
 "use client";
 
-import { useState } from "react";
-import { Note } from "@/types/note";
+// This is a Client Component because it uses useState for the success/error
+// message and useTransition while the Server Action is running.
+
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import NoteForm from "./NoteForm";
-import NoteCard from "./NoteCard";
-import EmptyState from "./EmptyState";
 import ConfirmationMessage from "./ConfirmationMessage";
+import { createNoteAction } from "@/lib/actions/notes";
 
 interface CreateNotePanelProps {
   tags: string[];
 }
 
-export default function CreateNotePanel({
-  tags,
-}: CreateNotePanelProps) {
+export default function CreateNotePanel({ tags }: CreateNotePanelProps) {
+  const router = useRouter();
+  const [isPending, startTransition] = useTransition();
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
 
-  const [createdNotes, setCreatedNotes] = useState<Note[]>([]);
-  const [successMessage, setSuccessMessage] = useState("");
+  function handleCreateNote(title: string, content: string, tag: string, imageUrl: string) {
+    setError("");
+    setMessage("");
 
-  // Create a new note after successful validation.
-  function handleCreateNote(
-    title: string,
-    content: string,
-    tag: string
-  ) {
-    const newNote: Note = {
-      id: Date.now(),
-      title: title.trim(),
-      content: content.trim(),
-      tag,
-      date: new Date().toISOString().slice(0, 10),
-    };
+    const formData = new FormData();
+    formData.set("title", title);
+    formData.set("content", content);
+    formData.set("tag", tag);
+    formData.set("imageUrl", imageUrl);
 
-    // Functional update uses the latest available state.
-    setCreatedNotes((previousNotes) => [
-      newNote,
-      ...previousNotes,
-    ]);
-
-    setSuccessMessage(
-      `Note "${title}" was created successfully!`
-    );
-  }
-
-  // Delete a note after receiving user confirmation.
-  function handleDeleteNote(id: number) {
-
-    const selectedNote = createdNotes.find(
-      (note) => note.id === id
-    );
-
-    if (!selectedNote) {
-      return;
-    }
-
-    const confirmed = window.confirm(
-      `Are you sure you want to delete "${selectedNote.title}"?`
-    );
-
-    // Do not delete if the user selects Cancel.
-    if (!confirmed) {
-      return;
-    }
-
-    setCreatedNotes((previousNotes) =>
-      previousNotes.filter((note) => note.id !== id)
-    );
-
-    setSuccessMessage(
-      `Note "${selectedNote.title}" was deleted successfully.`
-    );
+    startTransition(async () => {
+      const result = await createNoteAction(formData);
+      if (result.error) {
+        setError(result.error);
+      } else {
+        setMessage(`Note "${title}" was created successfully! It is private until you submit it for review.`);
+        router.refresh();
+      }
+    });
   }
 
   return (
-    <div className="grid gap-8 lg:grid-cols-2">
-
-      {/* Note creation form */}
-      <div className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
-
-        <div className={successMessage ? "mb-5" : ""}>
-          <ConfirmationMessage message={successMessage} />
+    <div className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
+      {message && (
+        <div className="mb-5">
+          <ConfirmationMessage message={message} />
         </div>
-
-        <NoteForm
-          tags={tags}
-          submitLabel="Create Note"
-          onSubmit={handleCreateNote}
-        />
-      </div>
-
-      {/* Display newly created notes */}
-      <div>
-        <h2 className="mb-4 text-lg font-semibold text-slate-800">
-          Notes created this session ({createdNotes.length})
-        </h2>
-
-        {createdNotes.length === 0 ? (
-          <EmptyState
-            title="No new notes yet"
-            message="Create your first note using the form. Your notes will appear here."
-          />
-        ) : (
-          <div className="grid gap-4">
-            {createdNotes.map((note) => (
-              <NoteCard
-                key={note.id}
-                note={note}
-                onDelete={handleDeleteNote}
-              />
-            ))}
-          </div>
-        )}
-      </div>
+      )}
+      {error && <p className="mb-5 text-sm text-red-600">{error}</p>}
+      <NoteForm
+        tags={tags}
+        submitLabel={isPending ? "Creating..." : "Create Note"}
+        onSubmit={handleCreateNote}
+      />
     </div>
   );
 }
