@@ -25,6 +25,7 @@ export async function approveNoteAction(noteId: string): Promise<ActionResult> {
 
   revalidatePath("/curator");
   revalidatePath("/explore");
+  revalidatePath("/dashboard");
   return { success: true };
 }
 
@@ -45,5 +46,6 @@ export async function rejectNoteAction(noteId: string, formData: FormData): Prom
   });
 
   revalidatePath("/curator");
+   revalidatePath("/dashboard");
   return { success: true };
 }
