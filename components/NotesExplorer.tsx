@@ -44,7 +44,7 @@ export default function NotesExplorer({ notes, tags, canFavourite }: NotesExplor
 
   // Step 1: keep only the notes that match the search, the tag and the favourites option.
   const filteredNotes = notes.filter((note) => {
-    const search = searchText.toLowerCase();
+    const search = searchText.trim().toLowerCase(); // ignore extra spaces
     const matchesSearch =
       note.title.toLowerCase().includes(search) || note.content.toLowerCase().includes(search);
     const matchesTag = selectedTag === "All" || note.tag === selectedTag;

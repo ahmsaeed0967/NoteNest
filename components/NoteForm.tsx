@@ -40,6 +40,9 @@ export default function NoteForm({ tags, submitLabel, initialNote, onSubmit }: N
     } else if (title.trim().length < 3) {
       setTitleError("Title must be at least 3 characters long.");
       isValid = false;
+    } else if (title.length > 100) {
+      setTitleError("Title cannot be longer than 100 characters.");
+      isValid = false;
     } else {
       setTitleError("");
     }
@@ -49,6 +52,9 @@ export default function NoteForm({ tags, submitLabel, initialNote, onSubmit }: N
       isValid = false;
     } else if (content.trim().length < 10) {
       setContentError("Content must be at least 10 characters long.");
+      isValid = false;
+    } else if (content.length > 5000) {
+      setContentError("Content cannot be longer than 5000 characters.");
       isValid = false;
     } else {
       setContentError("");
