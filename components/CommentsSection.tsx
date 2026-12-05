@@ -66,6 +66,7 @@ export default function CommentsSection({ noteId, comments, canComment }: Commen
             onChange={(event) => setContent(event.target.value)}
             rows={3}
             placeholder="Write a comment..."
+              maxLength={500}
             className="w-full rounded-lg border border-slate-300 px-4 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
           />
           {error && <p className="text-sm text-red-600">{error}</p>}
