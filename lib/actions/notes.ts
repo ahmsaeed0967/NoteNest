@@ -72,6 +72,10 @@ export async function updateNoteAction(noteId: string, formData: FormData): Prom
       content: parsed.data.content,
       imageUrl: parsed.data.imageUrl || undefined,
       tagIds: [tag.id],
+      // If the author edits a PUBLISHED note, a CURATOR must check it again.
+      ...(note.status === NoteStatus.PUBLISHED && user.role !== Role.ADMIN
+        ? { status: NoteStatus.PENDING_REVIEW, curatorNote: null }
+        : {}),
     },
   });
 
