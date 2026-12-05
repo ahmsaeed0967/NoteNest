@@ -1,0 +1,119 @@
+// NoteNest — Prisma schema (MongoDB)
+//
+// Models (5): User, Note, Tag, Favorite, Comment
+// Relations:
+//  - One-to-many:  User.notes -> Note.author, User.comments -> Comment.author,
+//                   Note.comments -> Comment.note, User.curatedNotes -> Note.curator
+//  - Many-to-many: Note <-> Tag (array-based, Mongo style)
+//                   User <-> Note "favourited" (through the explicit Favorite join model)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  CURATOR
+  ADMIN
+}
+
+// A note can be private (default), submitted for the public Explore page,
+// published once a CURATOR approves it, or sent back to the author.
+enum NoteStatus {
+  PRIVATE
+  PENDING_REVIEW
+  PUBLISHED
+  REJECTED
+}
+
+model User {
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+  name         String
+  email        String   @unique
+  passwordHash String? // null for accounts created through Google OAuth
+  role         Role     @default(USER)
+  image        String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  // One-to-many: a user authors many notes, writes many comments and favourites many notes.
+  notes       Note[]     @relation("AuthoredNotes")
+  comments    Comment[]
+  favorites   Favorite[]
+  // One-to-many: a CURATOR reviews many notes.
+  curatedNotes Note[]    @relation("CuratedNotes")
+
+  @@map("users")
+}
+
+model Note {
+  id          String     @id @default(auto()) @map("_id") @db.ObjectId
+  title       String
+  content     String
+  imageUrl    String?
+  status      NoteStatus @default(PRIVATE)
+  curatorNote String? // reason a CURATOR gave when rejecting, if any
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  authorId String @db.ObjectId
+  author   User   @relation("AuthoredNotes", fields: [authorId], references: [id])
+
+  curatorId String? @db.ObjectId
+  curator   User?   @relation("CuratedNotes", fields: [curatorId], references: [id])
+
+  // Many-to-many: a note can have many tags, a tag can be on many notes.
+  tagIds String[] @db.ObjectId
+  tags   Tag[]    @relation("NoteTags", fields: [tagIds], references: [id])
+
+  favorites Favorite[]
+  comments  Comment[]
+
+  @@map("notes")
+}
+
+model Tag {
+  id    String @id @default(auto()) @map("_id") @db.ObjectId
+  name  String @unique
+  color String // Tailwind class names, e.g. "bg-sky-100 text-sky-700"
+
+  noteIds String[] @db.ObjectId
+  notes   Note[]   @relation("NoteTags", fields: [noteIds], references: [id])
+
+  @@map("tags")
+}
+
+// Explicit join model: together, Favorite's two relations (user, note) implement
+// the many-to-many relationship "which users favourited which notes".
+model Favorite {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  createdAt DateTime @default(now())
+
+  userId String @db.ObjectId
+  user   User   @relation(fields: [userId], references: [id])
+
+  noteId String @db.ObjectId
+  note   Note   @relation(fields: [noteId], references: [id])
+
+  @@unique([userId, noteId])
+  @@map("favorites")
+}
+
+model Comment {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  content   String
+  createdAt DateTime @default(now())
+
+  authorId String @db.ObjectId
+  author   User   @relation(fields: [authorId], references: [id])
+
+  noteId String @db.ObjectId
+  note   Note   @relation(fields: [noteId], references: [id])
+
+  @@map("comments")
+}

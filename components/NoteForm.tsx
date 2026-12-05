@@ -4,14 +4,15 @@
 // and event handlers (onChange, onSubmit) that run in the browser.
 
 import { useState } from "react";
-import { Note } from "@/types/note";
+import { NoteView } from "@/types/note";
 import Button from "./Button";
+import ImageUploadField from "./ImageUploadField";
 
 interface NoteFormProps {
   tags: string[];
   submitLabel: string;
-  initialNote?: Note; // given when we are editing an existing note
-  onSubmit: (title: string, content: string, tag: string) => void;
+  initialNote?: NoteView; // given when we are editing an existing note
+  onSubmit: (title: string, content: string, tag: string, imageUrl: string) => void;
 }
 
 export default function NoteForm({ tags, submitLabel, initialNote, onSubmit }: NoteFormProps) {
@@ -20,6 +21,7 @@ export default function NoteForm({ tags, submitLabel, initialNote, onSubmit }: N
   const [title, setTitle] = useState(initialNote ? initialNote.title : "");
   const [content, setContent] = useState(initialNote ? initialNote.content : "");
   const [tag, setTag] = useState(initialNote ? initialNote.tag : "");
+  const [imageUrl, setImageUrl] = useState(initialNote?.imageUrl ?? "");
 
   // One error message for each field ("" means no error).
   const [titleError, setTitleError] = useState("");
@@ -64,13 +66,14 @@ export default function NoteForm({ tags, submitLabel, initialNote, onSubmit }: N
       return;
     }
 
-    onSubmit(title.trim(), content.trim(), tag);
+    onSubmit(title.trim(), content.trim(), tag, imageUrl);
 
     // When creating a new note, empty the form so another note can be added.
     if (!initialNote) {
       setTitle("");
       setContent("");
       setTag("");
+      setImageUrl("");
     }
   }
 
@@ -124,6 +127,13 @@ export default function NoteForm({ tags, submitLabel, initialNote, onSubmit }: N
           ))}
         </select>
         {tagError && <p className="mt-1 text-sm text-red-600">{tagError}</p>}
+      </div>
+
+      <div>
+        <label className="block text-sm font-medium text-slate-700">Picture (optional)</label>
+        <div className="mt-1">
+          <ImageUploadField value={imageUrl} onChange={setImageUrl} />
+        </div>
       </div>
 
       <Button type="submit">{submitLabel}</Button>

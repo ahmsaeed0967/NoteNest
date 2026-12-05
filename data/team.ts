@@ -2,18 +2,18 @@ import { TeamMember } from "@/types/note";
 
 export const teamMembers: TeamMember[] = [
   {
-    name: "Ahmed Saeed",
+    name: "Ahmad Saeed",
     rollNumber: "24i-2005",
-    role: "Group Leader — layout, navbar, footer, home and about pages",
+    role: "Group Leader — Prisma schema, database seed, main entity CRUD API",
   },
   {
     name: "Roshni Fawad",
     rollNumber: "23i-2107",
-    role: "Notes listing, search, tag filter and note detail page",
+    role: "Authentication, login/logout, session handling, proxy.ts",
   },
   {
-    name: "Jan Muhammad",
-    rollNumber: "24I-2051",
-    role: "Create / edit note form, validation and favourites feature",
+    name: "Fayyaz Ahmed",
+    rollNumber: "24i-2051",
+    role: "Curator role, image upload, AI notes assistant",
   },
 ];

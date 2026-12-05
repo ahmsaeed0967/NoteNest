@@ -1,35 +1,38 @@
 "use client";
 
-// This is a Client Component because the search text, selected tag, sort order
-// and favourites are stored in useState and change when the user types or clicks.
+// This is a Client Component because the search text, selected tag, sort
+// order and favourites-only filter are stored in useState and change when
+// the user types or clicks. Favouriting itself calls a Server Action.
 
-import { useState } from "react";
-import { Note } from "@/types/note";
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { NoteView } from "@/types/note";
 import NoteCard from "./NoteCard";
 import SearchBar from "./SearchBar";
 import TagFilter from "./TagFilter";
 import EmptyState from "./EmptyState";
 import Button from "./Button";
+import { toggleFavoriteAction } from "@/lib/actions/notes";
 
 interface NotesExplorerProps {
-  notes: Note[];
+  notes: NoteView[];
   tags: string[];
+  canFavourite: boolean; // true on /explore for a logged-in user
 }
 
-export default function NotesExplorer({ notes, tags }: NotesExplorerProps) {
+export default function NotesExplorer({ notes, tags, canFavourite }: NotesExplorerProps) {
+  const router = useRouter();
+  const [, startTransition] = useTransition();
   const [searchText, setSearchText] = useState("");
   const [selectedTag, setSelectedTag] = useState("All");
   const [sortOrder, setSortOrder] = useState("newest");
-  const [favouriteIds, setFavouriteIds] = useState<number[]>([]);
   const [showFavouritesOnly, setShowFavouritesOnly] = useState(false);
 
-  // Add the note to favourites, or remove it if it is already there.
-  function handleToggleFavourite(id: number) {
-    if (favouriteIds.includes(id)) {
-      setFavouriteIds(favouriteIds.filter((favouriteId) => favouriteId !== id));
-    } else {
-      setFavouriteIds([...favouriteIds, id]);
-    }
+  function handleToggleFavourite(id: string) {
+    startTransition(async () => {
+      await toggleFavoriteAction(id);
+      router.refresh();
+    });
   }
 
   function handleClearFilters() {
@@ -45,12 +48,11 @@ export default function NotesExplorer({ notes, tags }: NotesExplorerProps) {
     const matchesSearch =
       note.title.toLowerCase().includes(search) || note.content.toLowerCase().includes(search);
     const matchesTag = selectedTag === "All" || note.tag === selectedTag;
-    const matchesFavourite = !showFavouritesOnly || favouriteIds.includes(note.id);
+    const matchesFavourite = !showFavouritesOnly || note.isFavorite;
     return matchesSearch && matchesTag && matchesFavourite;
   });
 
   // Step 2: sort a copy of the filtered list. ([...] makes a copy, so the original is not changed.)
-  // Dates are written as "YYYY-MM-DD", so comparing them as text puts them in date order.
   const sortedNotes = [...filteredNotes].sort((a, b) => {
     if (sortOrder === "oldest") {
       return a.date.localeCompare(b.date);
@@ -88,12 +90,14 @@ export default function NotesExplorer({ notes, tags }: NotesExplorerProps) {
             <option value="title">Title (A–Z)</option>
             <option value="title-desc">Title (Z–A)</option>
           </select>
-          <Button
-            variant={showFavouritesOnly ? "primary" : "secondary"}
-            onClick={() => setShowFavouritesOnly(!showFavouritesOnly)}
-          >
-            ★ Favourites only ({favouriteIds.length})
-          </Button>
+          {canFavourite && (
+            <Button
+              variant={showFavouritesOnly ? "primary" : "secondary"}
+              onClick={() => setShowFavouritesOnly(!showFavouritesOnly)}
+            >
+              ★ Favourites only
+            </Button>
+          )}
           <Button variant="secondary" onClick={handleClearFilters}>
             Clear filters
           </Button>
@@ -116,8 +120,7 @@ export default function NotesExplorer({ notes, tags }: NotesExplorerProps) {
               key={note.id}
               note={note}
               href={`/notes/${note.id}`}
-              isFavourite={favouriteIds.includes(note.id)}
-              onToggleFavourite={handleToggleFavourite}
+              onToggleFavourite={canFavourite ? handleToggleFavourite : undefined}
             />
           ))}
         </div>
