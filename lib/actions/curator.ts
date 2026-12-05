@@ -36,8 +36,9 @@ export async function rejectNoteAction(noteId: string, formData: FormData): Prom
     return { error: "This note is not waiting for review." };
   }
 
-  const reason = String(formData.get("reason") ?? "").trim() || "No reason given.";
-
+  const reason = String(formData.get("reason") ?? "").trim();
+  if (!reason) return { error: "Please write a reason for rejecting this note." };
+  
   await prisma.note.update({
     where: { id: noteId },
     data: { status: NoteStatus.REJECTED, curatorId: curator.id, curatorNote: reason },
