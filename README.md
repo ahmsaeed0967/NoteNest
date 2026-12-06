@@ -74,7 +74,7 @@ cp .env.example .env
 | --- | --- | --- |
 | `DATABASE_URL` | Yes | MongoDB connection string (a free MongoDB Atlas cluster works) |
 | `AUTH_SECRET` | Yes | Secret used to sign login sessions. Generate one with `npx auth secret` |
-| `AUTH_URL` | On Vercel | The app's address, e.g. `http://localhost:3000` |
+| `AUTH_URL` | No | The app's address, e.g. `http://localhost:3000` |
 | `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` | Only for Google login | From a Google Cloud OAuth client |
 | `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME`, `NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET` | Only for image upload | From a free Cloudinary account with an **unsigned** upload preset |
 | `GEMINI_API_KEY` | Only for the AI assistant | Free key from [Google AI Studio](https://aistudio.google.com/apikey) |
@@ -205,7 +205,6 @@ data/, types/           shared constants and TypeScript types
 | Third role: CURATOR | Approve or reject notes at `/curator` |
 | Real image upload | Cloudinary upload in `components/ImageUploadField.tsx`, not a URL text box |
 | AI assistant | "Ask about your notes" on `/dashboard`. It only reads the logged-in user's own notes |
-| Vercel deployment | Link below once deployed |
 
 ## Security notes
 
@@ -230,7 +229,6 @@ The git history shows each member's own commits.
 
 - Repository: https://github.com/ahmsaeed0967/NoteNest
 - Demo video: _add Google Drive link here_
-- Live site (Vercel): _add link here once deployed_
 
 ## AI tools used
 
