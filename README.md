@@ -60,7 +60,7 @@ a nonexistent note would give, so guessing another user's note ID leaks nothing.
 - Zod for validating form and API input
 - `proxy.ts` (the Next.js 16 name for middleware) for route protection
 - Cloudinary for image upload (bonus)
-- Vercel AI SDK with Claude for the notes assistant (bonus)
+- Vercel AI SDK with Google Gemini (free tier) for the notes assistant (bonus)
 
 ## Environment setup
 
@@ -77,7 +77,8 @@ cp .env.example .env
 | `AUTH_URL` | On Vercel | The app's address, e.g. `http://localhost:3000` |
 | `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` | Only for Google login | From a Google Cloud OAuth client |
 | `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME`, `NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET` | Only for image upload | From a free Cloudinary account with an **unsigned** upload preset |
-| `ANTHROPIC_API_KEY` | Only for the AI assistant | From console.anthropic.com |
+| `GEMINI_API_KEY` | Only for the AI assistant | Free key from [Google AI Studio](https://aistudio.google.com/apikey) |
+| `GEMINI_MODEL` | No | Gemini model name, defaults to `gemini-flash-latest` |
 
 The app still runs without the optional values. The upload field just says it is not set up,
 the Google button is hidden, and the assistant says it is not configured.
