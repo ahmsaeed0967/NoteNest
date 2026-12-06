@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { askAssistantAction } from "@/lib/actions/assistant";
 import Button from "./Button";
+import AiAnswer from "./AiAnswer";
 
 // Client Component: a small chat-style box that asks a question and shows
 // one answer at a time, generated only from the current user's own notes.
@@ -48,9 +49,9 @@ export default function AssistantPanel() {
 
       {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
       {answer && (
-        <p className="mt-3 rounded-lg bg-slate-50 p-3 text-sm whitespace-pre-wrap text-slate-700">
-          {answer}
-        </p>
+        <div className="mt-3 rounded-lg bg-slate-50 p-3 text-sm text-slate-700">
+          <AiAnswer text={answer} />
+        </div>
       )}
     </div>
   );
