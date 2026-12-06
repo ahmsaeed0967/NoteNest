@@ -205,7 +205,7 @@ data/, types/           shared constants and TypeScript types
 | Third role: CURATOR | Approve or reject notes at `/curator` |
 | Real image upload | Cloudinary upload in `components/ImageUploadField.tsx`, not a URL text box |
 | AI assistant | "Ask about your notes" on `/dashboard`. It only reads the logged-in user's own notes |
-| Vercel deployment | Link below once deployed |
+| Vercel deployment | https://note-nest-pxfe.vercel.app |
 
 ## Security notes
 
@@ -230,7 +230,7 @@ The git history shows each member's own commits.
 
 - Repository: https://github.com/ahmsaeed0967/NoteNest
 - Demo video: _add Google Drive link here_
-- Live site (Vercel): _add link here once deployed_
+- Live site (Vercel): https://note-nest-pxfe.vercel.app
 
 ## AI tools used
 
