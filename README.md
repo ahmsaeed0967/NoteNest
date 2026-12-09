@@ -228,7 +228,8 @@ The git history shows each member's own commits.
 ## Links
 
 - Repository: https://github.com/ahmsaeed0967/NoteNest
-- Demo video: _add Google Drive link here_
+- Demo video: https://drive.google.com/file/d/1HkKFt00vjRy0lb8tRYFoOaFCX6kHT60P/view?usp=sharing
+
 
 ## AI tools used
 
