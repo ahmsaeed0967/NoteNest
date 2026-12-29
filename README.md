@@ -20,7 +20,7 @@
 
 ![Demo](docs/demo.gif)
 
-[Watch the full demo video](docs/demo.mp4) (63 seconds, no sound)
+[Watch the full demo video](https://cdn.jsdelivr.net/gh/ahmsaeed0967/NoteNest@main/docs/demo.mp4) (63 seconds, no sound)
 
 ## About the project
 
