@@ -16,6 +16,12 @@
 | Roshni Fawad | 23i-2107 |
 | Fayyaz Ahmed | 24i-2051 |
 
+## Demo
+
+![Demo](docs/demo.gif)
+
+[Watch the full demo video](docs/demo.mp4) (63 seconds, no sound)
+
 ## About the project
 
 In Assignment 3 we built NoteNest as a frontend-only notes app that ran on mock data. For the
